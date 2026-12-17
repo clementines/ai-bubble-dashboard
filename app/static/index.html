@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI bubble tape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Local research desk</p>
+      <h1>AI bubble tape</h1>
+      <p class="dek">Attention, price action, and options premium for the Nasdaq, chips, neoclouds, and TSLA.</p>
+    </div>
+    <div class="actions">
+      <p id="asof" class="asof">Waiting for the first pull.</p>
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+  <p id="summary" class="summary">Pulling daily prices, option chains, and attention data. The first load can take a minute.</p>
+  <section id="cards" class="cards" aria-label="Tape summary"></section>
+
+  <section class="block" aria-labelledby="attention-heading">
+    <div class="block-head">
+      <h2 id="attention-heading">Attention</h2>
+      <p>Ed Zitron and Michael Burry are the public skeptics this desk follows. Headline counts and pageviews measure how loud that conversation is. They do not say who is right.</p>
+    </div>
+    <div id="topics" class="topics"></div>
+  </section>
+
+  <section class="block" aria-labelledby="tape-heading">
+    <div class="block-head">
+      <h2 id="tape-heading">Tape</h2>
+      <p>QQQ and SMH are the benchmarks. NCLD, WGMI, IREN, and WYFI are the neocloud complex. TSLA sits on the same tape and is left out of that equal-weight average. Click a row for share-count risk. Click a column title to sort.</p>
+    </div>
+    <div class="table-scroll">
+      <table id="tape">
+        <thead id="tape-head"></thead>
+        <tbody id="tape-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="structure-heading">
+    <div class="block-head">
+      <h2 id="structure-heading">How they move together</h2>
+      <p id="structure-note">PCA biplot and t-SNE of the daily moves, once the tape has loaded.</p>
+    </div>
+    <div id="structure-charts" class="embed-grid"></div>
+  </section>
+
+  <section id="detail" class="block detail" aria-live="polite"></section>
+
+  <details class="defs">
+    <summary>How the figures are calculated</summary>
+    <dl>
+      <div>
+        <dt>Day, 20d, 60d</dt>
+        <dd>Percent change in the split-adjusted close over 1, 20, and 60 sessions.</dd>
+      </div>
+      <div>
+        <dt>Vs QQQ</dt>
+        <dd>This name’s 20-session return minus QQQ’s 20-session return, in percentage points.</dd>
+      </div>
+      <div>
+        <dt>Off high</dt>
+        <dd>Last close versus the highest close of the last 63 sessions. Newer listings use the full available history, and the detail panel says how many sessions that is.</dd>
+      </div>
+      <div>
+        <dt>RSI(14)</dt>
+        <dd>Wilder relative strength. Readings at or above 70, or at or below 30, are marked because those are the conventional stretched zones. A stretched reading is not an instruction to trade.</dd>
+      </div>
+      <div>
+        <dt>Vs 50d</dt>
+        <dd>Last close versus the 50-session average. The 200-session average is in the detail panel when the listing is old enough. NCLD launched on 6 August 2026, so it will not have a 200-session average yet.</dd>
+      </div>
+      <div>
+        <dt>ATR%</dt>
+        <dd>14-session Wilder average true range, divided by the last price. That is a typical daily swing for the share.</dd>
+      </div>
+      <div>
+        <dt>RV20</dt>
+        <dd>Standard deviation of the last 20 daily log returns, annualized with the square root of 252, in percent.</dd>
+      </div>
+      <div>
+        <dt>IV and the straddle</dt>
+        <dd>The listed expiry closest to 30 days out, skipping anything under 7 days when a later expiry exists. IV is Yahoo’s implied volatility on the at-the-money strike, averaged across the call and the put when both exist. The straddle is the call mid plus the put mid, divided by the last price. That percent is the approximate move priced through expiration. Mid is the bid-ask average when both quotes are present, otherwise the last trade.</dd>
+      </div>
+      <div>
+        <dt>IV/RV</dt>
+        <dd>Implied vol divided by 20-session realized vol. Rich means 1.25 or higher. Light means 0.80 or lower. Even is the band between them. Rich premium means listed options price more movement than the last 20 sessions delivered.</dd>
+      </div>
+      <div>
+        <dt>P/C OI</dt>
+        <dd>Put open interest divided by call open interest on the chosen expiry. Volume is the same ratio using that chain’s volumes. Above 1 means more puts than calls on that expiry. It is not a directional signal by itself.</dd>
+      </div>
+      <div>
+        <dt>Skew</dt>
+        <dd>Implied vol of the put nearest 5% below spot, minus implied vol of the call nearest 5% above spot. Positive skew means the downside strike carries more implied vol. Shown in the detail panel, in volatility points.</dd>
+      </div>
+      <div>
+        <dt>Beta</dt>
+        <dd>Slope of this name’s daily log returns against QQQ over 60 sessions, or fewer if the listing is newer, down to a floor of 40. QQQ’s beta to itself is 1.</dd>
+      </div>
+      <div>
+        <dt>Attention</dt>
+        <dd>Google News counts come from one RSS page, about 100 items, split into the last 7 days and the 7 days before that. A very busy query can undercount the older week. Wikipedia figures are English pageviews. Hacker News is story matches over 30 days.</dd>
+      </div>
+      <div>
+        <dt>PCA biplot</dt>
+        <dd>Each point is one session. The coordinates are the first two principal components of standardized daily log returns, using only dates when every included name has a close. Arrows are the names. Arrows that point the same way are names that tended to move together. PC1 and PC2 in the list under the chart are correlations between each name’s standardized return and that component. Arrow length on the chart is scaled so the arrows share the frame with the daily points.</dd>
+      </div>
+      <div>
+        <dt>t-SNE</dt>
+        <dd>The same sessions, rearranged so days with a similar pattern across these names sit near each other. Neighborhoods are the thing to read. Distances are not in return units, and the axes have no scale.</dd>
+      </div>
+    </dl>
+  </details>
+
+  <footer>
+    <p>Figures describe the tape. They are not a recommendation to buy, sell, or hold. Prices and options can be delayed, and a missing chain stays blank rather than getting filled in. Share counts in the position notepad stay in this browser.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

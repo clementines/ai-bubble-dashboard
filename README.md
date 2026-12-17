@@ -1,0 +1,31 @@
+# AI bubble tape
+
+A local desk for watching the AI-infrastructure complex: how loud the skeptics are, how the prices are behaving, and what the listed options are charging.
+
+It tracks QQQ, SMH, NCLD, WGMI, IREN, WYFI, and TSLA. A PCA biplot and a t-SNE map show how those names moved together on the sessions they all traded. It does not connect to a broker and it does not place orders. Figures describe the tape. They are not a recommendation to buy, sell, or hold.
+
+## Run
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
+```
+
+Open http://127.0.0.1:8765. The first pull downloads daily history and one option chain per name, so give it up to a minute. Refresh pulls again. A successful pull is reused for 15 minutes, and the last good snapshot is kept in `data/` if a later pull fails.
+
+Share counts and average cost stay in this browser (`localStorage` only). Use a negative share count for a short.
+
+## What it shows
+
+- **Attention.** Google News headlines, English Wikipedia pageviews, and Hacker News stories for Ed Zitron, Michael Burry, and the phrase “AI bubble.”
+- **Price action.** Day, 20-session, and 60-session returns, strength versus QQQ, drawdown from the recent high, RSI(14), distance from the 50- and 200-session averages, ATR, realized vol, and beta to QQQ.
+- **Options premium.** The expiry nearest 30 days: at-the-money implied vol, IV versus realized vol, straddle price as a percent of spot, put/call open interest and volume, and 5% skew.
+- **Position notepad.** Turns ATR and the straddle into dollars for a share count you type in.
+
+Definitions for each figure are in the “How the figures are calculated” section of the page.
+
+## Data limits
+
+Prices and option chains come from Yahoo Finance through `yfinance`. They can be delayed, and newer listings (NCLD launched 6 August 2026) may have a short history or a thin chain. News counts come from a single Google News RSS page. A missing series stays blank.
