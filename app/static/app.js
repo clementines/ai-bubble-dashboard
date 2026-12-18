@@ -252,7 +252,7 @@ function renderCards() {
       premium.avgStraddlePct != null ? `±${fmtPlainPct(premium.avgStraddlePct)}` : "—",
       "",
       [
-        premium.count ? `Average straddle on ${premium.count} of 4 names` : "No usable straddles",
+        premium.count ? `Average straddle on ${premium.count} of ${(neo.members || []).length || premium.count} names` : "No usable straddles",
         premium.avgAtmIv != null ? `Average IV ${fmtPlainPct(premium.avgAtmIv, 0)}` : null,
         premium.avgIvRv != null ? `Average IV/RV ${fmtNum(premium.avgIvRv, 2)}` : null,
       ],
@@ -270,6 +270,8 @@ function renderCards() {
     card("Skeptic headlines, 7 days", String((attention.zitron || 0) + (attention.burry || 0)), "", [
       `Zitron ${attention.zitron ?? "—"} · Burry ${attention.burry ?? "—"}`,
       `“AI bubble” ${attention.bubble ?? "—"}`,
+      `Chanos ${attention.chanos ?? "—"} · Schiff ${attention.schiff ?? "—"}`,
+      `“Crypto treasury” ${attention.treasury ?? "—"}`,
     ]),
   );
 }
@@ -322,9 +324,22 @@ function topicCard(topic) {
 function renderTopics() {
   const root = $("topics");
   const topics = (state.data && state.data.sentiment) || [];
-  root.replaceChildren(...topics.map(topicCard));
+  root.replaceChildren();
   if (!topics.length) {
     root.append(el("p", { class: "muted", text: "Attention data has not arrived." }));
+    return;
+  }
+  const groups = [
+    { id: "ai", label: "AI bubble" },
+    { id: "dat", label: "Crypto treasuries" },
+  ];
+  for (const group of groups) {
+    const rows = topics.filter((topic) => (topic.section || "ai") === group.id);
+    if (!rows.length) continue;
+    root.append(el("section", { class: "topic-group" }, [
+      el("h3", { class: "group-label", text: group.label }),
+      el("div", { class: "topics" }, rows.map(topicCard)),
+    ]));
   }
 }
 

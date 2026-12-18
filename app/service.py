@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.embedding import joint_embedding
-from app.market import NEOCLOUD, load_market
+from app.market import NEOCLOUD, TREASURY, load_market
 from app.metrics import mean_defined, regime_summary
 from app.sentiment import load_sentiment
 
@@ -42,6 +42,10 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
     chips = None
     if smh.get("return20d") is not None and qqq.get("return20d") is not None:
         chips = round(smh["return20d"] - qqq["return20d"], 4)
+    iwm = lookup.get("IWM") or {}
+    small = None
+    if iwm.get("return20d") is not None and qqq.get("return20d") is not None:
+        small = round(iwm["return20d"] - qqq["return20d"], 4)
 
     neo_rows = [lookup[symbol] for symbol in NEOCLOUD if symbol in lookup]
     avg_return, return_count = mean_defined([row.get("return20d") for row in neo_rows])
@@ -55,6 +59,17 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "drawdownCount": drawdown_count,
         "avgAtrPct": None if avg_atr is None else round(avg_atr, 4),
         "atrCount": atr_count,
+    }
+
+    treasury_rows = [lookup[symbol] for symbol in TREASURY if symbol in lookup]
+    treasury_return, treasury_return_count = mean_defined([row.get("return20d") for row in treasury_rows])
+    treasury_drawdown, treasury_drawdown_count = mean_defined([row.get("drawdown63d") for row in treasury_rows])
+    treasury = {
+        "members": TREASURY,
+        "avgReturn20d": None if treasury_return is None else round(treasury_return, 4),
+        "returnCount": treasury_return_count,
+        "avgDrawdown63d": None if treasury_drawdown is None else round(treasury_drawdown, 4),
+        "drawdownCount": treasury_drawdown_count,
     }
 
     option_rows = []
@@ -100,6 +115,8 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         premium if premium["avgStraddlePct"] is not None else None,
         attention,
         tsla,
+        small,
+        treasury if treasury["avgReturn20d"] is not None else None,
     )
     return {
         "qqq": {
@@ -114,7 +131,10 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         },
         "chipsExcess20d": chips,
         "smhChangePct": smh.get("changePct"),
+        "iwmExcess20d": small,
+        "iwmChangePct": iwm.get("changePct"),
         "neocloud": neocloud,
+        "treasury": treasury,
         "premium": premium,
         "tsla": tsla,
         "attention": attention,

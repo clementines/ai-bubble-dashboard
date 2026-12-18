@@ -324,6 +324,43 @@ def summarize_chain(calls: list[dict], puts: list[dict], spot: float) -> dict | 
     }
 
 
+def _listed(symbols: list[str]) -> str:
+    names = [str(symbol) for symbol in symbols if symbol]
+    if len(names) <= 1:
+        return names[0] if names else ""
+    if len(names) == 2:
+        return f"{names[0]} and {names[1]}"
+    return ", ".join(names[:-1]) + ", and " + names[-1]
+
+
+_COUNT_WORDS = {
+    1: "one",
+    2: "two",
+    3: "three",
+    4: "four",
+    5: "five",
+    6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+}
+
+
+def _basket_sentence(basket: dict | None) -> str | None:
+    if not basket or basket.get("avgReturn20d") is None:
+        return None
+    members = basket.get("members") or []
+    if not members:
+        return None
+    sentence = f"Equal-weight, {_listed(members)} are {basket['avgReturn20d']:+.1f}% over 20 sessions"
+    drawdown = basket.get("avgDrawdown63d")
+    if drawdown is not None:
+        sentence += f" and sit {abs(drawdown):.1f}% below the 63-session high."
+    else:
+        sentence += "."
+    return sentence
+
+
 def regime_summary(
     qqq: dict | None,
     chips_excess: float | None,
@@ -331,6 +368,8 @@ def regime_summary(
     premium: dict | None,
     attention: dict | None,
     tsla: dict | None = None,
+    iwm_excess: float | None = None,
+    treasury: dict | None = None,
 ) -> str:
     """One factual paragraph. Describes the tape and does not recommend a trade."""
     sentences: list[str] = []
@@ -358,22 +397,22 @@ def regime_summary(
         sentences.append(
             f"Over the last 20 sessions SMH returned {chips_excess:+.1f} percentage points versus QQQ."
         )
-
-    if neocloud and neocloud.get("avgReturn20d") is not None:
-        sentence = (
-            f"Equal-weight, NCLD, WGMI, IREN, and WYFI are {neocloud['avgReturn20d']:+.1f}% over 20 sessions"
+    if iwm_excess is not None:
+        sentences.append(
+            f"Over the last 20 sessions IWM returned {iwm_excess:+.1f} percentage points versus QQQ."
         )
-        drawdown = neocloud.get("avgDrawdown63d")
-        if drawdown is not None:
-            sentence += f" and sit {abs(drawdown):.1f}% below the 63-session high."
-        else:
-            sentence += "."
-        sentences.append(sentence)
+
+    members = (neocloud or {}).get("members") or []
+    neo_sentence = _basket_sentence(neocloud)
+    if neo_sentence:
+        sentences.append(neo_sentence)
 
     if premium and premium.get("avgStraddlePct") is not None:
         count = premium.get("count") or 0
+        total = len(members)
+        basket = f"those {_COUNT_WORDS.get(total, total)} names" if total else "the neocloud names"
         sentence = (
-            f"Listed straddles on {count} of those four names price an average move of "
+            f"Listed straddles on {count} of {basket} price an average move of "
             f"{premium['avgStraddlePct']:.1f}% through the chosen expiries."
         )
         if premium.get("avgAtmIv") is not None and premium.get("avgIvRv") is not None:
@@ -383,6 +422,10 @@ def regime_summary(
         elif premium.get("avgIvRv") is not None:
             sentence += f" Average IV/RV on those names is {premium['avgIvRv']:.2f}."
         sentences.append(sentence)
+
+    treasury_sentence = _basket_sentence(treasury)
+    if treasury_sentence:
+        sentences.append(treasury_sentence)
 
     if tsla and tsla.get("return20d") is not None:
         sentence = f"TSLA is {tsla['return20d']:+.1f}% over 20 sessions"
@@ -398,10 +441,21 @@ def regime_summary(
         sentences.append(sentence)
 
     if attention:
+        def named(key: str, label: str) -> str:
+            count = attention.get(key, 0) or 0
+            noun = "headline" if count == 1 else "headlines"
+            return f"{count} {label} {noun}"
+
+        dat_count = attention.get("treasury", 0) or 0
+        dat_noun = "headline" if dat_count == 1 else "headlines"
         sentences.append(
             "In the last 7 days Google News returned "
-            f"{attention.get('zitron', 0)} Ed Zitron headlines, "
-            f"{attention.get('burry', 0)} Michael Burry headlines, and "
-            f"{attention.get('bubble', 0)} headlines containing “AI bubble.”"
+            f"{named('zitron', 'Ed Zitron')}, "
+            f"{named('burry', 'Michael Burry')}, and "
+            f"{attention.get('bubble', 0) or 0} {('headline' if (attention.get('bubble', 0) or 0) == 1 else 'headlines')} containing “AI bubble.” "
+            "On the crypto treasuries it returned "
+            f"{named('chanos', 'James Chanos')}, "
+            f"{named('schiff', 'Peter Schiff')}, and "
+            f"{dat_count} {dat_noun} containing “bitcoin treasury,” “crypto treasury,” “ether treasury,” or “solana treasury.”"
         )
     return " ".join(sentences)

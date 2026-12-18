@@ -109,7 +109,11 @@ class SummaryTests(unittest.TestCase):
         text = regime_summary(
             None,
             None,
-            None,
+            {
+                "members": ["CRWV", "NBIS", "IREN", "WYFI"],
+                "avgReturn20d": -12.0,
+                "avgDrawdown63d": -30.0,
+            },
             {"avgStraddlePct": 25.0, "count": 4, "avgAtmIv": 110.0, "avgIvRv": 0.7},
             None,
             tsla={
@@ -118,10 +122,43 @@ class SummaryTests(unittest.TestCase):
                 "drawdown63d": -22.0,
                 "straddlePct": 12.5,
             },
+            iwm_excess=-3.5,
         )
+        self.assertIn("Equal-weight, CRWV, NBIS, IREN, and WYFI are -12.0%", text)
         self.assertIn("4 of those four names", text)
         self.assertIn("TSLA is -8.2% over 20 sessions", text)
         self.assertIn("12.5% move", text)
+        self.assertIn("IWM returned -3.5 percentage points versus QQQ", text)
+        self.assertNotIn("NCLD", text)
+        self.assertNotIn("WGMI", text)
+        self.assertNotIn("FWDI", text)
+
+    def test_treasury_average_is_separate_from_the_neocloud_names(self):
+        text = regime_summary(
+            None,
+            None,
+            {"members": ["CRWV", "NBIS", "IREN", "WYFI"], "avgReturn20d": -1.0},
+            None,
+            {
+                "zitron": 2,
+                "burry": 10,
+                "bubble": 8,
+                "chanos": 4,
+                "schiff": 6,
+                "treasury": 3,
+            },
+            treasury={
+                "members": ["MSTR", "BMNR", "BTBT", "FWDI"],
+                "avgReturn20d": -5.5,
+                "avgDrawdown63d": -22.0,
+            },
+        )
+        self.assertIn("Equal-weight, CRWV, NBIS, IREN, and WYFI are -1.0%", text)
+        self.assertIn("Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%", text)
+        self.assertIn("4 James Chanos headlines", text)
+        self.assertIn("6 Peter Schiff headlines", text)
+        self.assertIn("3 headlines containing “bitcoin treasury,”", text)
+        self.assertIn("2 Ed Zitron headlines", text)
 
 
 if __name__ == "__main__":

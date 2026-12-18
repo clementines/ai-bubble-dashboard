@@ -60,12 +60,12 @@ class EmbeddingTests(unittest.TestCase):
                 _ticker("QQQ", long),
                 _ticker("SMH", long * 1.01),
                 _ticker("TSLA", long * 0.98),
-                _ticker("NCLD", _prices(rng.normal(size=5))),
+                _ticker("THIN", _prices(rng.normal(size=5))),
             ]
         )
         self.assertIsNone(result["error"])
-        self.assertEqual(result["skipped"], ["NCLD"])
-        self.assertNotIn("NCLD", result["symbols"])
+        self.assertEqual(result["skipped"], ["THIN"])
+        self.assertNotIn("THIN", result["symbols"])
 
     def test_too_little_overlap_returns_an_error(self):
         rng = np.random.default_rng(3)

@@ -28,13 +28,19 @@ log = logging.getLogger("dashboard.market")
 UNIVERSE = [
     {"symbol": "QQQ", "name": "Invesco QQQ", "role": "Nasdaq-100", "group": "benchmark"},
     {"symbol": "SMH", "name": "VanEck Semiconductor", "role": "Chips", "group": "benchmark"},
-    {"symbol": "NCLD", "name": "Roundhill Neocloud", "role": "Neocloud basket", "group": "neocloud"},
-    {"symbol": "WGMI", "name": "CoinShares Bitcoin Mining", "role": "Miners and power", "group": "neocloud"},
+    {"symbol": "IWM", "name": "iShares Russell 2000", "role": "Small caps", "group": "benchmark"},
+    {"symbol": "CRWV", "name": "CoreWeave", "role": "AI cloud", "group": "neocloud"},
+    {"symbol": "NBIS", "name": "Nebius", "role": "AI cloud", "group": "neocloud"},
     {"symbol": "IREN", "name": "IREN", "role": "AI cloud and power", "group": "neocloud"},
     {"symbol": "WYFI", "name": "WhiteFiber", "role": "GPU cloud", "group": "neocloud"},
+    {"symbol": "MSTR", "name": "Strategy", "role": "Bitcoin treasury", "group": "treasury"},
+    {"symbol": "BMNR", "name": "BitMine", "role": "Ether treasury", "group": "treasury"},
+    {"symbol": "BTBT", "name": "Bit Digital", "role": "Ether treasury", "group": "treasury"},
+    {"symbol": "FWDI", "name": "Forward Industries", "role": "Solana treasury", "group": "treasury"},
     {"symbol": "TSLA", "name": "Tesla", "role": "Autos and autonomy", "group": "related"},
 ]
-NEOCLOUD = ["NCLD", "WGMI", "IREN", "WYFI"]
+NEOCLOUD = ["CRWV", "NBIS", "IREN", "WYFI"]
+TREASURY = ["MSTR", "BMNR", "BTBT", "FWDI"]
 HISTORY_BARS = 180
 
 

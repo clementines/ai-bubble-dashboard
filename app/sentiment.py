@@ -1,6 +1,8 @@
-"""Public attention around Ed Zitron, Michael Burry, and the phrase “AI bubble”.
+"""Public attention around two debates.
 
-Sources are Google News RSS, English Wikipedia pageviews, and Hacker News story search.
+The AI-bubble debate is Ed Zitron, Michael Burry, and the phrase “AI bubble.”
+The treasury debate is James Chanos, Peter Schiff, and the phrases headlines use for
+these coin treasuries. Sources are Google News RSS, English Wikipedia pageviews, and Hacker News.
 Counts are coverage and curiosity, not a view on whether prices are wrong.
 """
 
@@ -26,6 +28,7 @@ UA = {"User-Agent": "ai-bubble-dashboard/0.1 (personal local research dashboard)
 TOPICS = [
     {
         "id": "zitron",
+        "section": "ai",
         "name": "Ed Zitron",
         "why": "Writer of Where's Your Ed At and host of Better Offline. Widely read critic of AI capital spending.",
         "newsQuery": '"Ed Zitron"',
@@ -34,6 +37,7 @@ TOPICS = [
     },
     {
         "id": "burry",
+        "section": "ai",
         "name": "Michael Burry",
         "why": "Investor whose filings and posts are watched when he argues AI-linked valuations are too high.",
         "newsQuery": '"Michael Burry"',
@@ -42,11 +46,39 @@ TOPICS = [
     },
     {
         "id": "bubble",
+        "section": "ai",
         "name": "AI bubble",
         "why": "How often that phrase shows up in headlines. A busy week means the debate is public, and it does not settle the debate.",
         "newsQuery": '"AI bubble"',
         "hnQuery": '"AI bubble"',
         "wikiSearch": "AI bubble",
+    },
+    {
+        "id": "chanos",
+        "section": "dat",
+        "name": "James Chanos",
+        "why": "Short seller who has argued that a bitcoin treasury adds leverage, and that paying a premium over the coins is the thing to watch. The count is every headline with his name.",
+        "newsQuery": '"James Chanos" OR "Jim Chanos"',
+        "hnQuery": '"James Chanos"',
+        "wikiSearch": "James Chanos",
+    },
+    {
+        "id": "schiff",
+        "section": "dat",
+        "name": "Peter Schiff",
+        "why": "Economist who has argued that the preferred-stock yield on these treasuries depends on selling more securities. The count includes his other commentary, not only treasury financing.",
+        "newsQuery": '"Peter Schiff"',
+        "hnQuery": '"Peter Schiff"',
+        "wikiSearch": "Peter Schiff",
+    },
+    {
+        "id": "treasury",
+        "section": "dat",
+        "name": "Crypto treasury",
+        "why": "Headlines that say bitcoin, crypto, ether, or solana treasury. That is the wording around MSTR, BMNR, FWDI, and the other coin treasuries, on a purchase or a sale. A busy week means the debate is public, and it does not settle the debate.",
+        "newsQuery": '"bitcoin treasury" OR "crypto treasury" OR "solana treasury" OR "ether treasury"',
+        "hnQuery": '"crypto treasury"',
+        "wikiSearch": "Crypto treasury",
     },
 ]
 
@@ -254,6 +286,7 @@ def load_topic(topic: dict, client: httpx.Client) -> dict:
     hard_errors = [message for message in (news_error, wiki_error, hn_error) if message]
     return {
         "id": topic["id"],
+        "section": topic.get("section") or "ai",
         "name": topic["name"],
         "why": topic["why"],
         "news7d": news.get("news7d"),
