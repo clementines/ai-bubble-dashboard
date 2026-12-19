@@ -11,7 +11,7 @@ from pathlib import Path
 
 from app.embedding import joint_embedding
 from app.market import NEOCLOUD, TREASURY, load_market
-from app.metrics import mean_defined, regime_summary
+from app.metrics import mean_defined, regime_notes
 from app.sentiment import load_sentiment
 
 log = logging.getLogger("dashboard.service")
@@ -22,6 +22,18 @@ TTL_SECONDS = 15 * 60
 
 _lock = threading.Lock()
 _memory = {"at": 0.0, "data": None}
+
+
+def _mark_smh_excess(tickers: list[dict]) -> None:
+    smh = next((row for row in tickers if row.get("symbol") == "SMH"), None)
+    smh_20 = None if smh is None else smh.get("return20d")
+    for row in tickers:
+        if row.get("symbol") == "SMH":
+            row["excessReturn20VsSmh"] = 0.0 if smh_20 is not None else None
+        elif row.get("return20d") is None or smh_20 is None:
+            row["excessReturn20VsSmh"] = None
+        else:
+            row["excessReturn20VsSmh"] = round(row["return20d"] - smh_20, 4)
 
 
 def _by_symbol(tickers: list[dict]) -> dict[str, dict]:
@@ -44,8 +56,8 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         chips = round(smh["return20d"] - qqq["return20d"], 4)
     iwm = lookup.get("IWM") or {}
     small = None
-    if iwm.get("return20d") is not None and qqq.get("return20d") is not None:
-        small = round(iwm["return20d"] - qqq["return20d"], 4)
+    if iwm.get("return20d") is not None and smh.get("return20d") is not None:
+        small = round(iwm["return20d"] - smh["return20d"], 4)
 
     neo_rows = [lookup[symbol] for symbol in NEOCLOUD if symbol in lookup]
     avg_return, return_count = mean_defined([row.get("return20d") for row in neo_rows])
@@ -59,7 +71,10 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "drawdownCount": drawdown_count,
         "avgAtrPct": None if avg_atr is None else round(avg_atr, 4),
         "atrCount": atr_count,
+        "excessVsSmh20d": None,
     }
+    if neocloud["avgReturn20d"] is not None and smh.get("return20d") is not None:
+        neocloud["excessVsSmh20d"] = round(neocloud["avgReturn20d"] - smh["return20d"], 4)
 
     treasury_rows = [lookup[symbol] for symbol in TREASURY if symbol in lookup]
     treasury_return, treasury_return_count = mean_defined([row.get("return20d") for row in treasury_rows])
@@ -70,7 +85,10 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "returnCount": treasury_return_count,
         "avgDrawdown63d": None if treasury_drawdown is None else round(treasury_drawdown, 4),
         "drawdownCount": treasury_drawdown_count,
+        "excessVsSmh20d": None,
     }
+    if treasury["avgReturn20d"] is not None and smh.get("return20d") is not None:
+        treasury["excessVsSmh20d"] = round(treasury["avgReturn20d"] - smh["return20d"], 4)
 
     option_rows = []
     for row in neo_rows:
@@ -99,6 +117,9 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
             "changePct": tsla_row.get("changePct"),
             "return20d": tsla_row.get("return20d"),
             "excessReturn20VsQqq": tsla_row.get("excessReturn20VsQqq"),
+            "excessReturn20VsSmh": None
+            if tsla_row.get("return20d") is None or smh.get("return20d") is None
+            else round(tsla_row["return20d"] - smh["return20d"], 4),
             "drawdown63d": tsla_row.get("drawdown63d"),
             "distSma50Pct": tsla_row.get("distSma50Pct"),
             "atrPct": tsla_row.get("atrPct"),
@@ -108,7 +129,7 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         }
 
     attention = _attention_counts(topics) if topics else None
-    summary = regime_summary(
+    notes = regime_notes(
         qqq if qqq.get("price") is not None else None,
         chips,
         neocloud if neocloud["avgReturn20d"] is not None else None,
@@ -118,6 +139,7 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         small,
         treasury if treasury["avgReturn20d"] is not None else None,
     )
+    summary = " ".join(note["text"] for note in notes)
     return {
         "qqq": {
             "price": qqq.get("price"),
@@ -138,6 +160,7 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "premium": premium,
         "tsla": tsla,
         "attention": attention,
+        "notes": notes,
         "summary": summary,
     }
 
@@ -149,6 +172,7 @@ def build_snapshot() -> dict:
     topics: list[dict] = []
     try:
         tickers = load_market()
+        _mark_smh_excess(tickers)
     except Exception as exc:
         log.exception("Market load failed")
         market_error = str(exc)

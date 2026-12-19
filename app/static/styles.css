@@ -145,10 +145,32 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   margin-top: 18px;
   margin-bottom: 0;
   max-width: 1440px;
-  font-family: var(--serif);
-  font-size: 22px;
-  line-height: 1.35;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.45;
 }
+
+.note {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+
+.note:first-child { border-top: 0; padding-top: 0; }
+
+.note-label {
+  color: var(--brass);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.note-text { color: var(--text); }
 
 .cards {
   display: grid;
@@ -451,6 +473,6 @@ footer p { margin: 0; max-width: 70rem; }
 }
 
 @media (max-width: 720px) {
-  .cards, .topics, .embed-grid, .detail-grid, .stat-grid, .metrics, .defs div { grid-template-columns: 1fr; }
+  .cards, .topics, .embed-grid, .detail-grid, .stat-grid, .metrics, .defs div, .note { grid-template-columns: 1fr; }
   .top, .banner, .summary, .cards, .block, .defs, footer { padding-left: 16px; padding-right: 16px; }
 }

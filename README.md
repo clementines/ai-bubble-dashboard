@@ -1,4 +1,4 @@
-# AI bubble tape
+# Debt Bubble Tape
 
 A local desk for watching the AI-infrastructure complex: how loud the skeptics are, how the prices are behaving, and what the listed options are charging.
 
@@ -20,7 +20,7 @@ Share counts and average cost stay in this browser (`localStorage` only). Use a 
 ## What it shows
 
 - **Attention.** Google News headlines, English Wikipedia pageviews, and Hacker News stories for Ed Zitron, Michael Burry, and the phrase “AI bubble,” and the same three measures for James Chanos, Peter Schiff, and crypto-treasury headlines.
-- **Price action.** Day, 20-session, and 60-session returns, strength versus QQQ, drawdown from the recent high, RSI(14), distance from the 50- and 200-session averages, ATR, realized vol, and beta to QQQ.
+- **Price action.** Day, 20-session, and 60-session returns, strength versus QQQ, drawdown from the recent high, RSI(14), distance from the 50- and 200-session averages, ATR, realized vol, and beta to QQQ. IWM, the neocloud basket, the crypto-treasury basket, and TSLA are also compared with SMH over 20 sessions.
 - **Options premium.** The expiry nearest 30 days: at-the-money implied vol, IV versus realized vol, straddle price as a percent of spot, put/call open interest and volume, and 5% skew.
 - **Position notepad.** Turns ATR and the straddle into dollars for a share count you type in.
 

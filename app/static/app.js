@@ -243,6 +243,7 @@ function renderCards() {
       fmtPct(neo.avgReturn20d),
       tone(neo.avgReturn20d),
       [
+        neo.excessVsSmh20d != null ? `${fmtPct(neo.excessVsSmh20d)} versus SMH` : null,
         neo.avgDrawdown63d != null ? `${Math.abs(neo.avgDrawdown63d).toFixed(1)}% below the 63-session high` : "Drawdown unavailable",
         neo.avgAtrPct != null ? `Average ATR ${fmtPlainPct(neo.avgAtrPct)}` : null,
       ],
@@ -264,6 +265,7 @@ function renderCards() {
       [
         tsla.changePct != null ? `${fmtPct(tsla.changePct)} on the day` : "Day change unavailable",
         tsla.return20d != null ? `${fmtPct(tsla.return20d)} over 20 sessions` : null,
+        tsla.excessReturn20VsSmh != null ? `${fmtPct(tsla.excessReturn20VsSmh)} versus SMH` : null,
         tsla.straddlePct != null ? `Straddle ±${fmtPlainPct(tsla.straddlePct)}` : "Straddle unavailable",
       ],
     ),
@@ -490,6 +492,7 @@ function whereGrid(ticker) {
     ["20-session", fmtPct(ticker.return20d)],
     ["60-session", fmtPct(ticker.return60d)],
     ["Vs QQQ, 20d", fmtPct(ticker.excessReturn20VsQqq)],
+    ["Vs SMH, 20d", fmtPct(ticker.excessReturn20VsSmh)],
     ["Vs 50-day", ticker.distSma50Pct != null ? `${fmtPct(ticker.distSma50Pct)} (${fmtPx(ticker.sma50)})` : "—"],
     ["Vs 200-day", ticker.distSma200Pct != null ? `${fmtPct(ticker.distSma200Pct)} (${fmtPx(ticker.sma200)})` : "Not enough history"],
     ["Off high", ticker.drawdown63d != null ? `${fmtPct(ticker.drawdown63d)} over ${ticker.drawdownSessions} sessions` : "—"],
@@ -735,9 +738,18 @@ function renderStructure() {
 function renderMeta() {
   const data = state.data;
   if (!data) return;
-  $("summary").textContent = data.regime && data.regime.summary
-    ? data.regime.summary
-    : "The tape came back without a summary.";
+  const summary = $("summary");
+  const notes = data.regime && data.regime.notes;
+  if (notes && notes.length) {
+    summary.replaceChildren(...notes.map((note) => el("p", { class: "note" }, [
+      el("span", { class: "note-label", text: note.label }),
+      el("span", { class: "note-text", text: note.text }),
+    ])));
+  } else {
+    summary.textContent = data.regime && data.regime.summary
+      ? data.regime.summary
+      : "The tape came back without a summary.";
+  }
   const when = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : "unknown time";
   $("asof").textContent = `${data.stale ? "Saved snapshot · " : ""}${when}`;
 }

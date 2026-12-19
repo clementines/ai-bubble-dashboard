@@ -118,7 +118,7 @@ class SummaryTests(unittest.TestCase):
             None,
             tsla={
                 "return20d": -8.2,
-                "excessReturn20VsQqq": 3.4,
+                "excessReturn20VsSmh": 3.4,
                 "drawdown63d": -22.0,
                 "straddlePct": 12.5,
             },
@@ -128,7 +128,8 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("4 of those four names", text)
         self.assertIn("TSLA is -8.2% over 20 sessions", text)
         self.assertIn("12.5% move", text)
-        self.assertIn("IWM returned -3.5 percentage points versus QQQ", text)
+        self.assertIn("IWM returned -3.5 percentage points versus SMH", text)
+        self.assertIn("3.4 percentage points versus SMH", text)
         self.assertNotIn("NCLD", text)
         self.assertNotIn("WGMI", text)
         self.assertNotIn("FWDI", text)
@@ -137,7 +138,7 @@ class SummaryTests(unittest.TestCase):
         text = regime_summary(
             None,
             None,
-            {"members": ["CRWV", "NBIS", "IREN", "WYFI"], "avgReturn20d": -1.0},
+            {"members": ["CRWV", "NBIS", "IREN", "WYFI"], "avgReturn20d": -1.0, "excessVsSmh20d": -2.4},
             None,
             {
                 "zitron": 2,
@@ -151,13 +152,16 @@ class SummaryTests(unittest.TestCase):
                 "members": ["MSTR", "BMNR", "BTBT", "FWDI"],
                 "avgReturn20d": -5.5,
                 "avgDrawdown63d": -22.0,
+                "excessVsSmh20d": -6.1,
             },
         )
         self.assertIn("Equal-weight, CRWV, NBIS, IREN, and WYFI are -1.0%", text)
+        self.assertIn("-2.4 percentage points versus SMH", text)
         self.assertIn("Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%", text)
+        self.assertIn("-6.1 percentage points versus SMH", text)
         self.assertIn("4 James Chanos headlines", text)
         self.assertIn("6 Peter Schiff headlines", text)
-        self.assertIn("3 headlines containing “bitcoin treasury,”", text)
+        self.assertIn("3 crypto-treasury headlines", text)
         self.assertIn("2 Ed Zitron headlines", text)
 
 

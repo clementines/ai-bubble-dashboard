@@ -353,6 +353,9 @@ def _basket_sentence(basket: dict | None) -> str | None:
     if not members:
         return None
     sentence = f"Equal-weight, {_listed(members)} are {basket['avgReturn20d']:+.1f}% over 20 sessions"
+    excess = basket.get("excessVsSmh20d")
+    if excess is not None:
+        sentence += f" ({excess:+.1f} percentage points versus SMH)"
     drawdown = basket.get("avgDrawdown63d")
     if drawdown is not None:
         sentence += f" and sit {abs(drawdown):.1f}% below the 63-session high."
@@ -361,7 +364,7 @@ def _basket_sentence(basket: dict | None) -> str | None:
     return sentence
 
 
-def regime_summary(
+def regime_notes(
     qqq: dict | None,
     chips_excess: float | None,
     neocloud: dict | None,
@@ -370,8 +373,13 @@ def regime_summary(
     tsla: dict | None = None,
     iwm_excess: float | None = None,
     treasury: dict | None = None,
-) -> str:
-    """One factual paragraph. Describes the tape and does not recommend a trade."""
+) -> list[dict]:
+    """Labeled facts for the tape. Describes the tape and does not recommend a trade."""
+    notes: list[dict] = []
+
+    def add(label: str, text: str) -> None:
+        notes.append({"label": label, "text": text})
+
     sentences: list[str] = []
     if qqq and qqq.get("price") is not None:
         dist = qqq.get("distSma50Pct")
@@ -392,20 +400,19 @@ def regime_summary(
             )
         elif above_50 is False:
             sentences.append(f"QQQ is below its 50-day average{dist_text}.")
+        if sentences:
+            add("Nasdaq", " ".join(sentences))
+            sentences = []
 
     if chips_excess is not None:
-        sentences.append(
-            f"Over the last 20 sessions SMH returned {chips_excess:+.1f} percentage points versus QQQ."
-        )
+        add("Chips", f"SMH returned {chips_excess:+.1f} percentage points versus QQQ over 20 sessions.")
     if iwm_excess is not None:
-        sentences.append(
-            f"Over the last 20 sessions IWM returned {iwm_excess:+.1f} percentage points versus QQQ."
-        )
+        add("Small caps", f"IWM returned {iwm_excess:+.1f} percentage points versus SMH over 20 sessions.")
 
     members = (neocloud or {}).get("members") or []
     neo_sentence = _basket_sentence(neocloud)
     if neo_sentence:
-        sentences.append(neo_sentence)
+        add("Neocloud", neo_sentence)
 
     if premium and premium.get("avgStraddlePct") is not None:
         count = premium.get("count") or 0
@@ -421,16 +428,16 @@ def regime_summary(
             )
         elif premium.get("avgIvRv") is not None:
             sentence += f" Average IV/RV on those names is {premium['avgIvRv']:.2f}."
-        sentences.append(sentence)
+        add("Premium", sentence)
 
     treasury_sentence = _basket_sentence(treasury)
     if treasury_sentence:
-        sentences.append(treasury_sentence)
+        add("Treasuries", treasury_sentence)
 
     if tsla and tsla.get("return20d") is not None:
         sentence = f"TSLA is {tsla['return20d']:+.1f}% over 20 sessions"
-        if tsla.get("excessReturn20VsQqq") is not None:
-            sentence += f" ({tsla['excessReturn20VsQqq']:+.1f} percentage points versus QQQ)"
+        if tsla.get("excessReturn20VsSmh") is not None:
+            sentence += f" ({tsla['excessReturn20VsSmh']:+.1f} percentage points versus SMH)"
         drawdown = tsla.get("drawdown63d")
         if drawdown is not None:
             sentence += f" and sits {abs(drawdown):.1f}% below its 63-session high."
@@ -438,7 +445,7 @@ def regime_summary(
             sentence += "."
         if tsla.get("straddlePct") is not None:
             sentence += f" Its listed straddle prices a {tsla['straddlePct']:.1f}% move."
-        sentences.append(sentence)
+        add("TSLA", sentence)
 
     if attention:
         def named(key: str, label: str) -> str:
@@ -446,16 +453,44 @@ def regime_summary(
             noun = "headline" if count == 1 else "headlines"
             return f"{count} {label} {noun}"
 
+        bubble_count = attention.get("bubble", 0) or 0
+        bubble_noun = "headline" if bubble_count == 1 else "headlines"
+        add(
+            "AI bubble",
+            f"Last 7 days: {named('zitron', 'Ed Zitron')}, {named('burry', 'Michael Burry')}, "
+            f"{bubble_count} “AI bubble” {bubble_noun}.",
+        )
         dat_count = attention.get("treasury", 0) or 0
         dat_noun = "headline" if dat_count == 1 else "headlines"
-        sentences.append(
-            "In the last 7 days Google News returned "
-            f"{named('zitron', 'Ed Zitron')}, "
-            f"{named('burry', 'Michael Burry')}, and "
-            f"{attention.get('bubble', 0) or 0} {('headline' if (attention.get('bubble', 0) or 0) == 1 else 'headlines')} containing “AI bubble.” "
-            "On the crypto treasuries it returned "
-            f"{named('chanos', 'James Chanos')}, "
-            f"{named('schiff', 'Peter Schiff')}, and "
-            f"{dat_count} {dat_noun} containing “bitcoin treasury,” “crypto treasury,” “ether treasury,” or “solana treasury.”"
+        add(
+            "Treasury news",
+            f"Last 7 days: {named('chanos', 'James Chanos')}, {named('schiff', 'Peter Schiff')}, "
+            f"{dat_count} crypto-treasury {dat_noun}.",
         )
-    return " ".join(sentences)
+    return notes
+
+
+def regime_summary(
+    qqq: dict | None,
+    chips_excess: float | None,
+    neocloud: dict | None,
+    premium: dict | None,
+    attention: dict | None,
+    tsla: dict | None = None,
+    iwm_excess: float | None = None,
+    treasury: dict | None = None,
+) -> str:
+    """One factual paragraph. Describes the tape and does not recommend a trade."""
+    return " ".join(
+        note["text"]
+        for note in regime_notes(
+            qqq,
+            chips_excess,
+            neocloud,
+            premium,
+            attention,
+            tsla,
+            iwm_excess,
+            treasury,
+        )
+    )

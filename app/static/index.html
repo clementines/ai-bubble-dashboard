@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI bubble tape</title>
+  <title>Debt Bubble Tape</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=3">
 </head>
 <body>
   <header class="top">
     <div>
       <p class="eyebrow">Local research desk</p>
-      <h1>AI bubble tape</h1>
+      <h1>Debt Bubble Tape</h1>
       <p class="dek">Attention, price action, and options premium for the Nasdaq, chips, small caps, neoclouds, digital-asset treasuries, and TSLA.</p>
     </div>
     <div class="actions">
@@ -23,7 +23,7 @@
   </header>
 
   <div id="banner" class="banner" hidden></div>
-  <p id="summary" class="summary">Pulling daily prices, option chains, and attention data. The first load can take a minute.</p>
+  <div id="summary" class="summary">Pulling daily prices, option chains, and attention data. The first load can take a minute.</div>
   <section id="cards" class="cards" aria-label="Tape summary"></section>
 
   <section class="block" aria-labelledby="attention-heading">
@@ -67,6 +67,10 @@
       <div>
         <dt>Vs QQQ</dt>
         <dd>This name’s 20-session return minus QQQ’s 20-session return, in percentage points.</dd>
+      </div>
+      <div>
+        <dt>Vs SMH</dt>
+        <dd>20-session return minus SMH, in percentage points. Used for IWM, the neocloud basket, the crypto-treasury basket, and TSLA.</dd>
       </div>
       <div>
         <dt>Off high</dt>
@@ -126,6 +130,6 @@
   <footer>
     <p>Figures describe the tape. They are not a recommendation to buy, sell, or hold. Prices and options can be delayed, and a missing chain stays blank rather than getting filled in. Share counts in the position notepad stay in this browser.</p>
   </footer>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ from app.service import get_snapshot
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 STATIC = Path(__file__).resolve().parent / "static"
-app = FastAPI(title="AI bubble tape")
+app = FastAPI(title="Debt Bubble Tape")
 
 
 @app.get("/api/health")
