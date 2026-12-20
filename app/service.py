@@ -108,25 +108,29 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "avgIvRv": None if avg_ratio is None else round(avg_ratio, 4),
     }
 
-    tsla_row = lookup.get("TSLA") or {}
-    tsla_options = tsla_row.get("options") or {}
-    tsla = None
-    if tsla_row.get("price") is not None:
-        tsla = {
-            "price": tsla_row.get("price"),
-            "changePct": tsla_row.get("changePct"),
-            "return20d": tsla_row.get("return20d"),
-            "excessReturn20VsQqq": tsla_row.get("excessReturn20VsQqq"),
+    def _related(symbol: str) -> dict | None:
+        row = lookup.get(symbol) or {}
+        options = row.get("options") or {}
+        if row.get("price") is None:
+            return None
+        return {
+            "price": row.get("price"),
+            "changePct": row.get("changePct"),
+            "return20d": row.get("return20d"),
+            "excessReturn20VsQqq": row.get("excessReturn20VsQqq"),
             "excessReturn20VsSmh": None
-            if tsla_row.get("return20d") is None or smh.get("return20d") is None
-            else round(tsla_row["return20d"] - smh["return20d"], 4),
-            "drawdown63d": tsla_row.get("drawdown63d"),
-            "distSma50Pct": tsla_row.get("distSma50Pct"),
-            "atrPct": tsla_row.get("atrPct"),
-            "straddlePct": tsla_options.get("straddlePct"),
-            "atmIv": tsla_options.get("atmIv"),
-            "dte": tsla_options.get("dte"),
+            if row.get("return20d") is None or smh.get("return20d") is None
+            else round(row["return20d"] - smh["return20d"], 4),
+            "drawdown63d": row.get("drawdown63d"),
+            "distSma50Pct": row.get("distSma50Pct"),
+            "atrPct": row.get("atrPct"),
+            "straddlePct": options.get("straddlePct"),
+            "atmIv": options.get("atmIv"),
+            "dte": options.get("dte"),
         }
+
+    tsla = _related("TSLA")
+    bhyp = _related("BHYP")
 
     attention = _attention_counts(topics) if topics else None
     notes = regime_notes(
@@ -138,6 +142,7 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         tsla,
         small,
         treasury if treasury["avgReturn20d"] is not None else None,
+        bhyp,
     )
     summary = " ".join(note["text"] for note in notes)
     return {
@@ -159,6 +164,7 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "treasury": treasury,
         "premium": premium,
         "tsla": tsla,
+        "bhyp": bhyp,
         "attention": attention,
         "notes": notes,
         "summary": summary,

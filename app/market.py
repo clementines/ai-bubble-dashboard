@@ -37,6 +37,7 @@ UNIVERSE = [
     {"symbol": "BMNR", "name": "BitMine", "role": "Ether treasury", "group": "treasury"},
     {"symbol": "BTBT", "name": "Bit Digital", "role": "Ether treasury", "group": "treasury"},
     {"symbol": "FWDI", "name": "Forward Industries", "role": "Solana treasury", "group": "treasury"},
+    {"symbol": "BHYP", "name": "Bitwise Hyperliquid", "role": "Hyperliquid ETF", "group": "related"},
     {"symbol": "TSLA", "name": "Tesla", "role": "Autos and autonomy", "group": "related"},
 ]
 NEOCLOUD = ["CRWV", "NBIS", "IREN", "WYFI"]

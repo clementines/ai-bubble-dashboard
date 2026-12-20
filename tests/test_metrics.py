@@ -133,6 +133,32 @@ class SummaryTests(unittest.TestCase):
         self.assertNotIn("NCLD", text)
         self.assertNotIn("WGMI", text)
         self.assertNotIn("FWDI", text)
+        self.assertNotIn("BHYP", text)
+
+    def test_bhyp_sentence_stays_out_of_the_treasury_average(self):
+        text = regime_summary(
+            None,
+            None,
+            None,
+            None,
+            None,
+            treasury={
+                "members": ["MSTR", "BMNR", "BTBT", "FWDI"],
+                "avgReturn20d": -5.5,
+                "excessVsSmh20d": -6.1,
+            },
+            bhyp={
+                "return20d": 4.2,
+                "excessReturn20VsSmh": 7.1,
+                "drawdown63d": -11.0,
+                "straddlePct": 18.4,
+            },
+        )
+        self.assertIn("Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%", text)
+        self.assertIn("BHYP is +4.2% over 20 sessions", text)
+        self.assertIn("7.1 percentage points versus SMH", text)
+        self.assertIn("18.4% move", text)
+        self.assertNotIn("BHYP", "Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%")
 
     def test_treasury_average_is_separate_from_the_neocloud_names(self):
         text = regime_summary(

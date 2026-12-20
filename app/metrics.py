@@ -373,6 +373,7 @@ def regime_notes(
     tsla: dict | None = None,
     iwm_excess: float | None = None,
     treasury: dict | None = None,
+    bhyp: dict | None = None,
 ) -> list[dict]:
     """Labeled facts for the tape. Describes the tape and does not recommend a trade."""
     notes: list[dict] = []
@@ -447,6 +448,19 @@ def regime_notes(
             sentence += f" Its listed straddle prices a {tsla['straddlePct']:.1f}% move."
         add("TSLA", sentence)
 
+    if bhyp and bhyp.get("return20d") is not None:
+        sentence = f"BHYP is {bhyp['return20d']:+.1f}% over 20 sessions"
+        if bhyp.get("excessReturn20VsSmh") is not None:
+            sentence += f" ({bhyp['excessReturn20VsSmh']:+.1f} percentage points versus SMH)"
+        drawdown = bhyp.get("drawdown63d")
+        if drawdown is not None:
+            sentence += f" and sits {abs(drawdown):.1f}% below its 63-session high."
+        else:
+            sentence += "."
+        if bhyp.get("straddlePct") is not None:
+            sentence += f" Its listed straddle prices a {bhyp['straddlePct']:.1f}% move."
+        add("BHYP", sentence)
+
     if attention:
         def named(key: str, label: str) -> str:
             count = attention.get(key, 0) or 0
@@ -479,6 +493,7 @@ def regime_summary(
     tsla: dict | None = None,
     iwm_excess: float | None = None,
     treasury: dict | None = None,
+    bhyp: dict | None = None,
 ) -> str:
     """One factual paragraph. Describes the tape and does not recommend a trade."""
     return " ".join(
@@ -492,5 +507,6 @@ def regime_summary(
             tsla,
             iwm_excess,
             treasury,
+            bhyp,
         )
     )
