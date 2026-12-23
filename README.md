@@ -6,6 +6,16 @@ It tracks QQQ, SMH, IWM, CRWV, NBIS, IREN, WYFI, MSTR, BMNR, BTBT, FWDI, BHYP, a
 
 ## Run
 
+From the repo folder, double-click `start.bat`, or run:
+
+```powershell
+.\start.bat
+```
+
+The script uses the local `.venv`, creates it and installs `requirements.txt` if that environment is missing, and serves the desk at http://127.0.0.1:8765. If the server is already up, it says so and leaves it running.
+
+The same server can be started by hand:
+
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
