@@ -160,6 +160,30 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("18.4% move", text)
         self.assertNotIn("BHYP", "Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%")
 
+    def test_ncld_sentence_stays_out_of_the_neocloud_average(self):
+        text = regime_summary(
+            None,
+            None,
+            {
+                "members": ["CRWV", "NBIS", "IREN", "WYFI"],
+                "avgReturn20d": -12.0,
+                "excessVsSmh20d": -4.0,
+            },
+            None,
+            None,
+            ncld={
+                "return20d": -6.4,
+                "excessReturn20VsSmh": -1.8,
+                "drawdown63d": -28.0,
+                "straddlePct": 16.2,
+            },
+        )
+        self.assertIn("Equal-weight, CRWV, NBIS, IREN, and WYFI are -12.0%", text)
+        self.assertIn("NCLD is -6.4% over 20 sessions", text)
+        self.assertIn("-1.8 percentage points versus SMH", text)
+        self.assertIn("16.2% move", text)
+        self.assertNotIn("NCLD", "Equal-weight, CRWV, NBIS, IREN, and WYFI are -12.0%")
+
     def test_treasury_average_is_separate_from_the_neocloud_names(self):
         text = regime_summary(
             None,

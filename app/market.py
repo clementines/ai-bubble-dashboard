@@ -33,6 +33,7 @@ UNIVERSE = [
     {"symbol": "NBIS", "name": "Nebius", "role": "AI cloud", "group": "neocloud"},
     {"symbol": "IREN", "name": "IREN", "role": "AI cloud and power", "group": "neocloud"},
     {"symbol": "WYFI", "name": "WhiteFiber", "role": "GPU cloud", "group": "neocloud"},
+    {"symbol": "NCLD", "name": "Roundhill Neocloud", "role": "Neocloud ETF", "group": "related"},
     {"symbol": "MSTR", "name": "Strategy", "role": "Bitcoin treasury", "group": "treasury"},
     {"symbol": "BMNR", "name": "BitMine", "role": "Ether treasury", "group": "treasury"},
     {"symbol": "BTBT", "name": "Bit Digital", "role": "Ether treasury", "group": "treasury"},
