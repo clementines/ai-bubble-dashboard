@@ -184,6 +184,40 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("16.2% move", text)
         self.assertNotIn("NCLD", "Equal-weight, CRWV, NBIS, IREN, and WYFI are -12.0%")
 
+    def test_spot_etfs_stay_out_of_the_treasury_average(self):
+        text = regime_summary(
+            None,
+            None,
+            None,
+            None,
+            None,
+            treasury={
+                "members": ["MSTR", "BMNR", "BTBT", "FWDI"],
+                "avgReturn20d": -5.5,
+                "excessVsSmh20d": -6.1,
+            },
+            etha={
+                "return20d": -3.1,
+                "excessReturn20VsSmh": -1.2,
+                "drawdown63d": -18.0,
+                "straddlePct": 11.4,
+            },
+            bsol={
+                "return20d": 2.6,
+                "excessReturn20VsSmh": 4.0,
+                "drawdown63d": -22.5,
+                "straddlePct": 14.8,
+            },
+        )
+        self.assertIn("Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%", text)
+        self.assertIn("ETHA is -3.1% over 20 sessions", text)
+        self.assertIn("BSOL is +2.6% over 20 sessions", text)
+        self.assertIn("4.0 percentage points versus SMH", text)
+        self.assertIn("11.4% move", text)
+        self.assertIn("14.8% move", text)
+        self.assertNotIn("ETHA", "Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%")
+        self.assertNotIn("BSOL", "Equal-weight, MSTR, BMNR, BTBT, and FWDI are -5.5%")
+
     def test_treasury_average_is_separate_from_the_neocloud_names(self):
         text = regime_summary(
             None,

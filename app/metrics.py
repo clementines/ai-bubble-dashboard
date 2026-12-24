@@ -346,6 +346,20 @@ _COUNT_WORDS = {
 }
 
 
+def _related_sentence(symbol: str, row: dict) -> str:
+    sentence = f"{symbol} is {row['return20d']:+.1f}% over 20 sessions"
+    if row.get("excessReturn20VsSmh") is not None:
+        sentence += f" ({row['excessReturn20VsSmh']:+.1f} percentage points versus SMH)"
+    drawdown = row.get("drawdown63d")
+    if drawdown is not None:
+        sentence += f" and sits {abs(drawdown):.1f}% below its 63-session high."
+    else:
+        sentence += "."
+    if row.get("straddlePct") is not None:
+        sentence += f" Its listed straddle prices a {row['straddlePct']:.1f}% move."
+    return sentence
+
+
 def _basket_sentence(basket: dict | None) -> str | None:
     if not basket or basket.get("avgReturn20d") is None:
         return None
@@ -375,6 +389,8 @@ def regime_notes(
     treasury: dict | None = None,
     bhyp: dict | None = None,
     ncld: dict | None = None,
+    etha: dict | None = None,
+    bsol: dict | None = None,
 ) -> list[dict]:
     """Labeled facts for the tape. Describes the tape and does not recommend a trade."""
     notes: list[dict] = []
@@ -436,44 +452,9 @@ def regime_notes(
     if treasury_sentence:
         add("Treasuries", treasury_sentence)
 
-    if tsla and tsla.get("return20d") is not None:
-        sentence = f"TSLA is {tsla['return20d']:+.1f}% over 20 sessions"
-        if tsla.get("excessReturn20VsSmh") is not None:
-            sentence += f" ({tsla['excessReturn20VsSmh']:+.1f} percentage points versus SMH)"
-        drawdown = tsla.get("drawdown63d")
-        if drawdown is not None:
-            sentence += f" and sits {abs(drawdown):.1f}% below its 63-session high."
-        else:
-            sentence += "."
-        if tsla.get("straddlePct") is not None:
-            sentence += f" Its listed straddle prices a {tsla['straddlePct']:.1f}% move."
-        add("TSLA", sentence)
-
-    if bhyp and bhyp.get("return20d") is not None:
-        sentence = f"BHYP is {bhyp['return20d']:+.1f}% over 20 sessions"
-        if bhyp.get("excessReturn20VsSmh") is not None:
-            sentence += f" ({bhyp['excessReturn20VsSmh']:+.1f} percentage points versus SMH)"
-        drawdown = bhyp.get("drawdown63d")
-        if drawdown is not None:
-            sentence += f" and sits {abs(drawdown):.1f}% below its 63-session high."
-        else:
-            sentence += "."
-        if bhyp.get("straddlePct") is not None:
-            sentence += f" Its listed straddle prices a {bhyp['straddlePct']:.1f}% move."
-        add("BHYP", sentence)
-
-    if ncld and ncld.get("return20d") is not None:
-        sentence = f"NCLD is {ncld['return20d']:+.1f}% over 20 sessions"
-        if ncld.get("excessReturn20VsSmh") is not None:
-            sentence += f" ({ncld['excessReturn20VsSmh']:+.1f} percentage points versus SMH)"
-        drawdown = ncld.get("drawdown63d")
-        if drawdown is not None:
-            sentence += f" and sits {abs(drawdown):.1f}% below its 63-session high."
-        else:
-            sentence += "."
-        if ncld.get("straddlePct") is not None:
-            sentence += f" Its listed straddle prices a {ncld['straddlePct']:.1f}% move."
-        add("NCLD", sentence)
+    for symbol, row in (("TSLA", tsla), ("ETHA", etha), ("BSOL", bsol), ("BHYP", bhyp), ("NCLD", ncld)):
+        if row and row.get("return20d") is not None:
+            add(symbol, _related_sentence(symbol, row))
 
     if attention:
         def named(key: str, label: str) -> str:
@@ -509,6 +490,8 @@ def regime_summary(
     treasury: dict | None = None,
     bhyp: dict | None = None,
     ncld: dict | None = None,
+    etha: dict | None = None,
+    bsol: dict | None = None,
 ) -> str:
     """One factual paragraph. Describes the tape and does not recommend a trade."""
     return " ".join(
@@ -524,5 +507,7 @@ def regime_summary(
             treasury,
             bhyp,
             ncld,
+            etha,
+            bsol,
         )
     )

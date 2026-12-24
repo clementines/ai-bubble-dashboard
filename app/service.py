@@ -132,6 +132,8 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
     tsla = _related("TSLA")
     bhyp = _related("BHYP")
     ncld = _related("NCLD")
+    etha = _related("ETHA")
+    bsol = _related("BSOL")
 
     attention = _attention_counts(topics) if topics else None
     notes = regime_notes(
@@ -145,6 +147,8 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         treasury if treasury["avgReturn20d"] is not None else None,
         bhyp,
         ncld,
+        etha,
+        bsol,
     )
     summary = " ".join(note["text"] for note in notes)
     return {
@@ -168,6 +172,8 @@ def _build_regime(tickers: list[dict], topics: list[dict]) -> dict:
         "tsla": tsla,
         "bhyp": bhyp,
         "ncld": ncld,
+        "etha": etha,
+        "bsol": bsol,
         "attention": attention,
         "notes": notes,
         "summary": summary,
